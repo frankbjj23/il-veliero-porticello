@@ -32,6 +32,7 @@ test("server-renders the completed Il Veliero site", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
 
   const html = await response.text();
   assert.match(
@@ -50,6 +51,7 @@ test("server-renders the completed Il Veliero site", async () => {
   assert.match(html, /src="\/terrace-hero\.jpg"/);
   assert.match(html, /src="\/il-veliero-qr-v2\.png"/);
   assert.match(html, /application\/ld\+json/);
+  assert.match(html, /http-equiv="Content-Security-Policy"/i);
   assert.match(html, /"@type":"BarOrPub"/);
   assert.match(html, /Via Francesco Zizzo, 41/);
   assert.match(
@@ -69,21 +71,22 @@ test("GitHub Pages export uses custom-domain root asset paths", async () => {
   const [html, cname, assetFiles] = await Promise.all([
     readFile(new URL("../pages-dist/index.html", import.meta.url), "utf8"),
     readFile(new URL("../pages-dist/CNAME", import.meta.url), "utf8"),
-    readdir(new URL("../pages-dist/assets", import.meta.url)),
+    readdir(new URL("../pages-dist/_next/static/css", import.meta.url)),
   ]);
 
   assert.equal(cname.trim(), "ilvelieroporticello.com");
-  assert.match(html, /href="\/assets\/index-[^"]+\.css"/);
+  assert.match(html, /href="\/_next\/static\/css\/index\.[^"]+\.css"/);
   assert.match(html, /src="\/terrace-hero\.jpg"/);
   assert.match(html, /src="\/il-veliero-qr-v2\.png"/);
   assert.match(html, /application\/ld\+json/);
+  assert.match(html, /http-equiv="Content-Security-Policy"/i);
   assert.match(html, /"@type":"BarOrPub"/);
   assert.match(
     html,
     /name="google-site-verification" content="-UIvYsLhHlD7jd9KyLcBDToGOufzDD-ieMM0np-AHdU"/,
   );
   assert.doesNotMatch(html, /\/il-veliero-porticello\//);
-  assert.ok(assetFiles.some((file) => /^index-.+\.css$/.test(file)));
+  assert.ok(assetFiles.some((file) => /^index\..+\.css$/.test(file)));
 
   const robots = await readFile(new URL("../pages-dist/robots.txt", import.meta.url), "utf8");
   assert.match(robots, /Sitemap: https:\/\/ilvelieroporticello\.com\/sitemap\.xml/);
