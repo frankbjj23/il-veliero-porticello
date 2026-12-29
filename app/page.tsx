@@ -1,6 +1,6 @@
 /* GitHub Pages serves the original local photographs directly, without an image optimizer. */
 /* eslint-disable @next/next/no-img-element */
-import { googleRating, mapsUrl, reviews, siteUrl, writeReviewUrl } from "./venue";
+import { mapsUrl, reviews, siteUrl, writeReviewUrl } from "./venue";
 
 const menu = [
   {
@@ -115,8 +115,7 @@ function GuestReviews() {
       <div className="reviewGrid">
         <div className="reviewIntro">
           <h2 className="eyebrow gold" id="review-title">Recensioni Google</h2>
-          <p className="score">{googleRating.score}<span> / 5</span></p>
-          <p className="checked">Media aggiornata a {googleRating.checked}</p>
+          <p className="reviewHeading">Dicono di noi</p>
           <a className="inlineLink" href={mapsUrl} target="_blank" rel="noreferrer">
             Vedi su Google Maps <span aria-hidden="true">↗</span>
           </a>
@@ -173,10 +172,12 @@ export default function Home() {
               <a className="button primary" href="#menu">Scopri il menu <span aria-hidden="true">↓</span></a>
               <a className="button ghost" href="tel:+393276204411">Prenota · 327 620 4411</a>
             </div>
-            <a className="ratingLink" href="#recensione">
-              <span aria-hidden="true">★</span>
-              <strong>{googleRating.score}/5 su Google</strong>
-              <span className="inlineLink">Leggi le recensioni</span>
+            <a className="reviewsLink" href="#recensione">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 3h12a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-8l-6 4v-5a4 4 0 0 1-2-3V7a4 4 0 0 1 4-4Z" />
+                <path strokeLinecap="round" strokeWidth="2.5" d="M7 10.5h.1m4.9 0h.1m4.9 0h.1" />
+              </svg>
+              Leggi le recensioni Google <span aria-hidden="true">↓</span>
             </a>
           </div>
         </section>

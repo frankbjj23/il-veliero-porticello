@@ -85,7 +85,9 @@ test("guests can find Google reviews and the full menu without JavaScript", asyn
   assert.ok(html.slice(0, reviewStart).includes('href="#recensione"'));
   assert.ok(html.includes("query_place_id=" + placeId));
   assert.ok(html.includes("https://search.google.com/local/writereview?placeid=" + placeId));
-  assert.match(html, /\d,\d(?:<!-- -->)?\/5 su Google/);
+  assert.match(html, /Leggi le recensioni Google/);
+  assert.doesNotMatch(html, /[0-5][,.]\d\s*\/\s*5|class="score"/);
+  assert.equal((html.match(/★★★★★/g) ?? []).length, 2);
   assert.equal((html.match(/<blockquote /g) ?? []).length, 2);
   assert.match(html, /Mattia/);
   assert.match(html, /Rishi Kotadia/);

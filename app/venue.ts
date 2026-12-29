@@ -5,9 +5,6 @@ export const mapsUrl =
   `https://www.google.com/maps/search/?api=1&query=Il%20Veliero%20Porticello&query_place_id=${placeId}`;
 export const writeReviewUrl = `https://search.google.com/local/writereview?placeid=${placeId}`;
 
-// Manual snapshot. Verify the score against the Maps listing before refreshing.
-export const googleRating = { score: "4,6", checked: "dicembre 2026" };
-
 // Five-star Google excerpts cross-checked at https://restaurantguru.it/Il-veliero-Porticello
 export const reviews = [
   {
