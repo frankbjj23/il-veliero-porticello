@@ -3,33 +3,13 @@ import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { promisify } from "node:util";
+import { renderHome } from "../scripts/render-home.mjs";
 
 const execFileAsync = promisify(execFile);
 const projectRoot = new URL("../", import.meta.url);
 
-async function render() {
-  const workerUrl = new URL("../dist/server/index.js", import.meta.url);
-  workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
-  const { default: worker } = await import(workerUrl.href);
-
-  return worker.fetch(
-    new Request("https://ilvelieroporticello.com/", {
-      headers: { accept: "text/html" },
-    }),
-    {
-      ASSETS: {
-        fetch: async () => new Response("Not found", { status: 404 }),
-      },
-    },
-    {
-      waitUntil() {},
-      passThroughOnException() {},
-    },
-  );
-}
-
 test("server-renders the completed Il Veliero site", async () => {
-  const response = await render();
+  const response = await renderHome();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
   assert.equal(response.headers.get("x-content-type-options"), "nosniff");
@@ -37,11 +17,11 @@ test("server-renders the completed Il Veliero site", async () => {
   const html = await response.text();
   assert.match(
     html,
-    /<title>Il Veliero \| Bar, Panineria e Drinkerìa a Porticello<\/title>/i,
+    /<title>Il Veliero Porticello \| Bar, panineria e cocktail sul mare<\/title>/i,
   );
   assert.match(html, /Il mare,/);
   assert.match(html, /Il nostro menu/);
-  assert.match(html, /Lascia una recensione Google/);
+  assert.match(html, /Scrivi una recensione su Google/);
   assert.match(html, /href="tel:\+393276204411"/);
   assert.match(html, /Frank Smith III, web developer del New Jersey/);
   assert.match(
@@ -61,13 +41,15 @@ test("server-renders the completed Il Veliero site", async () => {
   assert.doesNotMatch(html, /codex-preview|Building your site|Starter Project/i);
 });
 
-test("GitHub Pages export uses custom-domain root asset paths", async () => {
+test.before(async () => {
   await execFileAsync(
     process.execPath,
     ["scripts/export-github-pages.mjs"],
     { cwd: projectRoot },
   );
+});
 
+test("GitHub Pages export uses custom-domain root asset paths", async () => {
   const [html, cname, assetFiles] = await Promise.all([
     readFile(new URL("../pages-dist/index.html", import.meta.url), "utf8"),
     readFile(new URL("../pages-dist/CNAME", import.meta.url), "utf8"),
@@ -75,7 +57,8 @@ test("GitHub Pages export uses custom-domain root asset paths", async () => {
   ]);
 
   assert.equal(cname.trim(), "ilvelieroporticello.com");
-  assert.match(html, /href="\/_next\/static\/css\/index\.[^"]+\.css"/);
+  const cssPath = html.match(/href="\/_next\/static\/css\/([^"]+\.css)"/)?.[1];
+  assert.ok(cssPath && assetFiles.includes(cssPath));
   assert.match(html, /src="\/terrace-hero\.jpg"/);
   assert.match(html, /src="\/il-veliero-qr-v2\.png"/);
   assert.match(html, /application\/ld\+json/);
@@ -86,11 +69,40 @@ test("GitHub Pages export uses custom-domain root asset paths", async () => {
     /name="google-site-verification" content="-UIvYsLhHlD7jd9KyLcBDToGOufzDD-ieMM0np-AHdU"/,
   );
   assert.doesNotMatch(html, /\/il-veliero-porticello\//);
-  assert.ok(assetFiles.some((file) => /^index\..+\.css$/.test(file)));
 
   const robots = await readFile(new URL("../pages-dist/robots.txt", import.meta.url), "utf8");
   assert.match(robots, /Sitemap: https:\/\/ilvelieroporticello\.com\/sitemap\.xml/);
 
   const sitemap = await readFile(new URL("../pages-dist/sitemap.xml", import.meta.url), "utf8");
   assert.match(sitemap, /<loc>https:\/\/ilvelieroporticello\.com\/<\/loc>/);
+});
+
+test("guests can find Google reviews and the full menu without JavaScript", async () => {
+  const html = await readFile(new URL("../pages-dist/index.html", import.meta.url), "utf8");
+  const placeId = "ChIJJ6wKfAjjGRMReaFJXp_FxX8";
+  const reviewStart = html.indexOf('id="recensione"');
+  assert.ok(reviewStart > 0 && reviewStart < html.indexOf('id="menu"'));
+  assert.ok(html.slice(0, reviewStart).includes('href="#recensione"'));
+  assert.ok(html.includes("query_place_id=" + placeId));
+  assert.ok(html.includes("https://search.google.com/local/writereview?placeid=" + placeId));
+  assert.match(html, /\d,\d(?:<!-- -->)?\/5 su Google/);
+  assert.equal((html.match(/<blockquote /g) ?? []).length, 2);
+  assert.match(html, /Mattia/);
+  assert.match(html, /Rishi Kotadia/);
+  assert.doesNotMatch(html, /aggregateRating|<script(?! type="application\/ld\+json")/i);
+  assert.equal((html.match(/class="menuItem"/g) ?? []).length, 52);
+  assert.equal((html.match(/loading="lazy"/g) ?? []).length, 5);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [, target] of html.matchAll(/href="#([^"]+)"/g)) {
+    assert.ok(ids.includes(target), "Missing section " + target);
+  }
+});
+
+
+test("broken links lead to a noindex page with a route back to the menu", async () => {
+  const html = await readFile(new URL("../pages-dist/404.html", import.meta.url), "utf8");
+  assert.match(html, /content="noindex"/);
+  assert.ok(html.includes('href="/#menu"'));
+  assert.doesNotMatch(html, /class="menuItem"/);
 });

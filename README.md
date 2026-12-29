@@ -57,7 +57,7 @@ The delivery process included:
 - Mobile-friendly menu categories and item cards
 - Venue photography and waterfront presentation
 - Direct directions through Google Maps
-- Direct Google review link for the verified place
+- Dated Google rating, two attributed five-star excerpts and a direct Google review link
 - Downloadable, print-ready QR code
 - Custom production domain
 
@@ -76,11 +76,24 @@ The delivery process included:
 Requirements: Node.js `>=22.13.0`
 
 ```bash
-npm install
+npm ci --ignore-scripts
 npm run dev
-npm run build
+npm run lint
+npm run typecheck
 npm test
 ```
+
+The tests build the worker and render the static GitHub Pages site into
+`pages-dist/`. The published menu, reviews and links work without JavaScript.
+
+## Updating reviews
+
+The rating in `app/venue.ts` is a manually checked snapshot. Confirm the
+rating on [Google Maps](https://www.google.com/maps/search/?api=1&query=Il%20Veliero%20Porticello&query_place_id=ChIJJ6wKfAjjGRMReaFJXp_FxX8)
+at Via Francesco Zizzo 41 before changing the score and month together.
+The two Google excerpts were sourced from
+[Restaurant Guru](https://restaurantguru.it/Il-veliero-Porticello).
+Keep the original wording, author and language when updating excerpts.
 
 ## Project case study
 

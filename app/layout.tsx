@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import { mapsUrl, siteUrl } from "./venue";
 import "./globals.css";
 
-const siteUrl = "https://ilvelieroporticello.com";
-const title = "Il Veliero | Bar, Panineria e Drinkerìa a Porticello";
+const title = "Il Veliero Porticello | Bar, panineria e cocktail sul mare";
 const description =
-  "Il Veliero a Porticello: colazioni, panini, aperitivi e cocktail su una terrazza vista mare.";
+  "Il Veliero a Porticello, in Via Francesco Zizzo 41. Scopri il menu con i prezzi e le recensioni. Panini, bruschette e aperitivi in terrazza sul mare.";
 const businessSchema = {
   "@context": "https://schema.org",
   "@type": "BarOrPub",
   name: "Il Veliero",
+  "@id": `${siteUrl}/#il-veliero`,
+  description,
   url: siteUrl,
   image: `${siteUrl}/og.png`,
   telephone: "+39 327 620 4411",
@@ -23,9 +25,9 @@ const businessSchema = {
     addressCountry: "IT",
   },
   hasMenu: `${siteUrl}/#menu`,
-  sameAs: [
-    "https://www.google.com/maps/search/?api=1&query=Il%20Veliero%20Porticello&query_place_id=ChIJJ6wKfAjjGRMReaFJXp_FxX8",
-  ],
+  hasMap: mapsUrl,
+  geo: { "@type": "GeoCoordinates", latitude: 38.0900832, longitude: 13.5395638 },
+  sameAs: [mapsUrl],
 };
 
 export const metadata: Metadata = {

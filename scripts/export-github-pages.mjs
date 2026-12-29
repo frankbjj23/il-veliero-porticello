@@ -1,4 +1,5 @@
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { renderHome } from "./render-home.mjs";
 
 const customDomain =
   process.env.PAGES_CUSTOM_DOMAIN ?? "ilvelieroporticello.com";
@@ -8,22 +9,14 @@ const outputDirectory = new URL("../pages-dist/", import.meta.url);
 
 await rm(outputDirectory, { recursive: true, force: true });
 await mkdir(outputDirectory, { recursive: true });
-await cp(new URL("../dist/client/", import.meta.url), outputDirectory, {
-  recursive: true,
-});
-
-const { default: worker } = await import("../dist/server/index.js");
-const response = await worker.fetch(
-  new Request(`${siteOrigin}/`),
-  { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
-  { waitUntil() {}, passThroughOnException() {} },
+await cp(new URL("../public/", import.meta.url), outputDirectory, { recursive: true });
+await cp(
+  new URL("../dist/client/_next/static/css/", import.meta.url),
+  new URL("_next/static/css/", outputDirectory),
+  { recursive: true },
 );
 
-if (!response.ok) {
-  throw new Error(`Static render failed with status ${response.status}`);
-}
-
-let html = await response.text();
+let html = await (await renderHome(siteOrigin)).text();
 
 html = html
   .replace(
@@ -40,7 +33,26 @@ html = html
 
 await Promise.all([
   writeFile(new URL("index.html", outputDirectory), html, "utf8"),
-  writeFile(new URL("404.html", outputDirectory), html, "utf8"),
+  writeFile(new URL("404.html", outputDirectory), `<!doctype html>
+<html lang="it">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pagina non trovata | Il Veliero Porticello</title>
+  <style>
+    body { background: #031d36; color: white; font: 18px/1.6 Arial, sans-serif; padding: 10vh 7vw; }
+    h1 { font: 3rem Georgia, serif; }
+    a { color: #f5c928; padding-block: 12px; display: inline-block; margin-right: 24px; }
+  </style>
+  <main>
+    <img src="/favicon.svg" width="56" height="56" alt="">
+    <p>Il Veliero · Porticello</p>
+    <h1>Pagina non trovata</h1>
+    <a href="/">Torna al sito</a>
+    <a href="/#menu">Apri il menu</a>
+    <a href="/#contatti">Contatti</a>
+  </main>
+</html>`, "utf8"),
   writeFile(new URL("CNAME", outputDirectory), `${customDomain}\n`, "utf8"),
   writeFile(new URL(".nojekyll", outputDirectory), "", "utf8"),
 ]);
