@@ -38,6 +38,9 @@ await Promise.all([
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="/il-veliero.svg" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Pagina non trovata | Il Veliero Porticello</title>
   <style>
     body { background: #031d36; color: white; font: 18px/1.6 Arial, sans-serif; padding: 10vh 7vw; }

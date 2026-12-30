@@ -45,8 +45,12 @@ export const metadata: Metadata = {
     google: "-UIvYsLhHlD7jd9KyLcBDToGOufzDD-ieMM0np-AHdU",
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
+      { url: "/favicon.png", type: "image/png", sizes: "96x96" },
+      { url: "/il-veliero.svg", type: "image/svg+xml", sizes: "any" },
+    ],
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
   },
   openGraph: {
     type: "website",

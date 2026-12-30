@@ -77,6 +77,24 @@ test("GitHub Pages export uses custom-domain root asset paths", async () => {
   assert.match(sitemap, /<loc>https:\/\/ilvelieroporticello\.com\/<\/loc>/);
 });
 
+test("Pages includes the Il Veliero browser and home screen icons", async () => {
+  const root = new URL("../pages-dist/", import.meta.url);
+  const html = await readFile(new URL("index.html", root), "utf8");
+  const links = html.match(/<link\b[^>]+>/g) ?? [];
+  for (const [file, rel, sizes] of [
+    ["favicon.ico", "icon", "16x16 32x32 48x48"],
+    ["favicon.png", "icon", "96x96"],
+    ["il-veliero.svg", "icon", "any"],
+    ["apple-touch-icon.png", "apple-touch-icon", "180x180"],
+  ]) {
+    assert.ok(links.some((link) =>
+      link.includes(`rel="${rel}"`) && link.includes(`href="/${file}"`) && link.includes(`sizes="${sizes}"`)
+    ), file);
+    const bytes = await readFile(new URL(file, root));
+    assert.ok(bytes.length > 0);
+  }
+});
+
 test("guests can find Google reviews and the full menu without JavaScript", async () => {
   const html = await readFile(new URL("../pages-dist/index.html", import.meta.url), "utf8");
   const placeId = "ChIJJ6wKfAjjGRMReaFJXp_FxX8";
